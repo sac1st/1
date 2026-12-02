@@ -1,0 +1,126 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><title>Electromagnetismo interactivo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--p:#fff;--ink:#1b2430;--mut:#5b6775;--ac:#1f5f8b;--ln:#d5dbe2;--pos:#c0392b;--neg:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171d;--p:#1b232c;--ink:#e4e9ee;--mut:#9aa7b4;--ac:#6fb1e0;--ln:#2f3b47;--pos:#ff7b6b;--neg:#6ea0ff}}
+:root[data-theme="dark"]{--bg:#12171d;--p:#1b232c;--ink:#e4e9ee;--mut:#9aa7b4;--ac:#6fb1e0;--ln:#2f3b47;--pos:#ff7b6b;--neg:#6ea0ff}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Source Serif 4",Georgia,serif}
+#nav{position:fixed;top:0;bottom:0;left:0;width:290px;overflow:auto;background:var(--p);border-right:1px solid var(--ln);padding:16px;padding-top:calc(16px + env(safe-area-inset-top,0px));z-index:5;font:15px/1.4 system-ui,sans-serif}
+#nav h2{font-size:13px;margin:18px 0 6px;color:var(--mut);font-weight:600}
+#nav button{display:block;width:100%;text-align:left;background:none;border:0;color:var(--ink);padding:7px 8px;border-radius:6px;cursor:pointer;font:inherit}
+#nav button:hover,#nav button.on{background:var(--bg);color:var(--ac)}
+#bar{height:6px;background:var(--ln);border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;background:var(--ac);width:0}
+main{margin-left:290px;max-width:780px;padding:28px 24px 60px}
+h1{font-size:30px;line-height:1.2;margin:0 0 12px}
+.f{background:var(--p);border:1px solid var(--ln);border-left:4px solid var(--ac);padding:12px 16px;margin:16px 0;font-size:19px;overflow-x:auto}
+figure{margin:20px 0;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:10px}
+canvas{width:100%;height:auto;display:block;touch-action:manipulation}
+figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px;font:14px system-ui,sans-serif;align-items:center}
+.ctl input{vertical-align:middle;width:130px}
+button.b,.ctl button{background:var(--ac);color:var(--bg);border:0;border-radius:6px;padding:7px 12px;font:600 14px system-ui,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pos);outline-offset:2px}
+.out{font:14px system-ui,sans-serif;margin-top:6px;color:var(--mut)}
+.sum{border:1px solid var(--ln);background:var(--p);padding:12px 16px;border-radius:8px}
+.pn{display:flex;justify-content:space-between;margin-top:20px}
+#mb{display:none;position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top,0px));z-index:6}
+@media(max-width:800px){#nav{transform:translateX(-100%);transition:transform .2s}#nav.o{transform:none}main{margin-left:0;padding:56px 16px 60px}#mb{display:block}}
+</style></head><body>
+<button class="b" id="mb" aria-label="Menú">Lecciones</button>
+<nav id="nav"><b style="font-size:18px">Electromagnetismo</b><div class="out" id="pt"></div><div id="bar"><i></i></div><div id="toc"></div></nav>
+<main id="m"></main>
+<script>
+const $=s=>document.querySelector(s),css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const SEC=["1. Electrostática","2. Campo eléctrico","3. Campo magnético","4. Condensadores y baterías","5. Campo electromagnético"];
+const D=`1.1|¿Qué es una carga eléctrica?|field|La carga eléctrica es la propiedad de la materia que hace que sienta fuerzas eléctricas. Hay dos tipos, positiva y negativa: cargas iguales se repelen y opuestas se atraen. El protón tiene carga positiva y el electrón negativa; un objeto neutro tiene tantos de uno como de otro. ¿Por qué solo se mueven los electrones? Porque los protones están fijos en el núcleo. La carga está cuantizada: siempre es múltiplo entero de la carga elemental e.|q = n·e,  e = 1,602×10⁻¹⁹ C|Dos signos; iguales se repelen, opuestas se atraen; q = n·e.
+1.2|Cómo se carga un objeto|field|Fricción: al frotar dos materiales, los electrones de uno (el que los retiene menos) saltan al otro. Contacto: un cuerpo cargado comparte carga al tocar a otro. Inducción: al acercar un cuerpo cargado a un conductor, sus cargas se separan; si lo conectas a tierra y retiras el cuerpo, queda cargado sin haberlo tocado. En todos los casos solo se mueven electrones.|q_final = q_inicial ± n·e|Cargar es transferir electrones: por fricción, contacto o inducción.
+1.3|Conductores vs aislantes|field|En un conductor (metales) algunos electrones apenas están ligados y se mueven libremente, así que la carga se reparte por toda la superficie. En un aislante (vidrio, plástico) los electrones están ligados a sus átomos y la carga se queda donde se depositó. Los semiconductores están en un punto intermedio.|Conductor: electrones libres · Aislante: electrones ligados|Los conductores dejan moverse la carga; los aislantes no.
+1.4|Ley de conservación de la carga|field|En un sistema aislado la carga total nunca cambia: la carga no se crea ni se destruye, solo se transfiere. Si frotas un globo y gana −3 nC, la lana queda con +3 nC. Lo has visto en la simulación: puedes mover y añadir cargas, pero la suma solo cambia si tú la añades.|Σq (antes) = Σq (después)|La carga neta de un sistema aislado es constante.
+2.1|Concepto de campo|field|Imagina una ladera: una bola sentirá una empujón según la inclinación del terreno en el punto donde está, sin que nadie la toque. El campo eléctrico es lo mismo: cada carga modifica el espacio a su alrededor, y cualquier otra carga siente esa modificación en su posición. Así evitamos la «acción a distancia»: la fuerza actúa localmente, a través del campo.|E(x, y, z) → un vector en cada punto|Un campo asigna un vector a cada punto del espacio; la fuerza se explica localmente.
+2.2|Ley de Coulomb|coulomb|En 1785 Coulomb midió con una balanza de torsión que la fuerza entre dos cargas puntuales es proporcional al producto de las cargas e inversamente proporcional al cuadrado de la distancia. ¿Por qué r²? El efecto de una carga se reparte sobre la superficie de una esfera de área 4πr²: al duplicar la distancia, el mismo efecto se reparte en un área 4 veces mayor, y por eso se debilita 4 veces. k vale 8,99×10⁹ N·m²/C² (k = 1/4πε₀). Prueba la simulación: duplica r y observa F.|F = k·q₁·q₂ / r²|La fuerza crece con las cargas y cae con r²; signos iguales repelen, opuestos atraen.
+2.3|Definición del vector campo eléctrico|field|Para medir el campo en un punto colocamos una carga de prueba pequeña y positiva Q y medimos la fuerza F que siente. El campo es la fuerza por unidad de carga: E = F/Q. Es independiente de Q (el campo lo crea la otra carga). Combinando con Coulomb, una carga puntual q crea E = kq/r². Su unidad es N/C.|E = F/Q = k·q/r²|E es la fuerza por unidad de carga de prueba; apunta como F sobre una carga positiva.
+2.4|Líneas de campo de una carga puntual|field|Las líneas de campo son trayectorias que señalan la dirección de E. Salen de las cargas positivas y entran en las negativas, nunca se cruzan (en un punto E tiene una sola dirección) y están más juntas donde el campo es más intenso. Arrastra las cargas en la Figura y mira cómo se reorganizan.|E = k·q/r² · r̂|Las líneas salen de + y entran en −; más juntas = campo más fuerte.
+2.5|Principio de superposición|field|El campo de varias cargas es la suma vectorial de los campos que crearía cada una por separado, porque las fuerzas se suman. Entre dos cargas iguales hay un punto donde los campos se cancelan. Añade cargas en la Figura para verlo.|E_total = E₁ + E₂ + … = Σ k·qᵢ/rᵢ² r̂ᵢ|Los campos se suman como vectores.
+2.6|Polarización de materiales neutros|field|En un material neutro, un cuerpo cargado cercano desplaza ligeramente las cargas: el lado cercano queda con carga opuesta y el lejano con la misma. Se forman dipolos. Como la atracción del lado cercano supera a la repulsión del lejano (está más cerca, r² menor), el material neutro es atraído: así un peine frotado atrae papelitos.|p = q·d (momento dipolar)|Un cuerpo cargado polariza al neutro, y por eso lo atrae.
+2.7|Ley de Gauss|field|El flujo del campo a través de una superficie cerrada solo depende de la carga que hay dentro. Para una carga puntual y una esfera de radio r: E·4πr² = q/ε₀, de donde sale E = kq/r² (Coulomb). Gauss es Coulomb reescrita; es muy útil cuando hay simetría.|Φ = ∮ E·dA = q_enc / ε₀|El flujo neto sale de las cargas encerradas: Φ = q/ε₀.
+3.1|Imanes y polos|none|Todo imán tiene polo norte y sur. Si lo partes, cada trozo vuelve a tener los dos polos: nunca se ha observado un monopolo magnético. Por eso las líneas de B son cerradas, sin principio ni fin, y el flujo magnético por cualquier superficie cerrada es cero.|∮ B·dA = 0|No existen monopolos; las líneas de B son cerradas.
+3.2|Experimento de Ørsted|hand|En 1820 Ørsted vio que una brújula cerca de un cable con corriente se desviaba: las cargas en movimiento crean campo magnético. Es el primer vínculo entre electricidad y magnetismo. El campo rodea al cable en círculos y decae como 1/r.|B = μ₀·I / (2π·r)|Una corriente crea un campo magnético circular alrededor del cable.
+3.3|Regla de la mano derecha|hand|Apunta el pulgar de la mano derecha en el sentido de la corriente: los dedos al curvarse indican el sentido de B. Cambia el sentido de la corriente en la simulación y mira cómo invierte el giro. El símbolo ⊙ es corriente hacia ti; ⊗, alejándose.|μ₀ = 4π×10⁻⁷ T·m/A|Pulgar = corriente, dedos curvados = campo B.
+3.4|Campo de una espira y de un solenoide|hand|Una espira concentra el campo en su centro: las líneas de cada tramo apuntan igual dentro. Un solenoide es muchas espiras seguidas: dentro el campo es casi uniforme y fuera casi nulo, igual que un imán de barra.|B = μ₀·n·I (n = espiras por metro)|Un solenoide crea un campo interior uniforme, como un imán.
+3.5|Fuerza de Lorentz|none|Una carga q con velocidad v en un campo B siente una fuerza perpendicular a v y a B. Al ser perpendicular a la velocidad no cambia su rapidez, solo su dirección: la trayectoria es una circunferencia de radio r = mv/(qB).|F = q(E + v × B)|La fuerza magnética es perpendicular a v: curva, no acelera.
+3.6|Dominios magnéticos y ferromagnetismo|none|En el hierro, cada átomo es un diminuto imán y regiones llamadas dominios los tienen alineados entre sí. En un hierro sin imantar los dominios apuntan al azar y se anulan; al acercar un imán se alinean, y el material se imanta.|M = Σ m / V|Imantar es alinear dominios.
+4.1|¿Qué es una batería?|rc|Una batería mantiene una diferencia de potencial entre sus bornes: una reacción química acumula electrones en el borne − y los retira del +. Es como una bomba de agua que mantiene una diferencia de nivel. 9 V significan que cada coulomb gana 9 julios de energía al pasar por la pila.|V = W / q|La batería mantiene una diferencia de potencial mediante reacciones químicas.
+4.2|¿Qué es un condensador?|rc|Dos placas conductoras paralelas separadas por un aislante. Al conectarlas a una batería, una placa acumula +Q y la otra −Q. La capacitancia mide cuánta carga almacena por voltio. Para placas planas: C = ε₀A/d (más área o menos separación, más capacidad).|C = Q / V,  C = ε₀·A / d|C = Q/V se mide en faradios.
+4.3|Condensador en reposo|rc|Antes de conectar nada, las placas son neutras: Q = 0, V = 0 y no hay campo entre ellas. En la Figura, pulsa «Reset» y verás el condensador vacío.|Q = 0, V = 0, E = 0|Sin carga no hay voltaje ni campo.
+4.4|Proceso de carga|rc|Al pulsar «Cargar», los electrones salen del borne − hacia una placa y de la otra placa hacia la batería. Al principio la corriente es máxima (V_C = 0, toda la tensión cae en R); a medida que la placa se carga, repele nuevos electrones y la corriente baja. La rapidez depende de τ = RC: tras 1τ llega al 63 %, tras 5τ al 99 %. Mueve R y C.|V(t) = V₀(1 − e^(−t/RC)),  τ = RC|La carga es exponencial; τ = RC fija su rapidez.
+4.5|Condensador completamente cargado|rc|Con V_C = V₀ la corriente es cero, pero el campo entre las placas es máximo: la energía queda guardada en el campo. Para cargar dq contra la tensión V hace falta dW = V·dq = (q/C)dq; integrando de 0 a Q sale la energía total.|U = ½·C·V² = ½·Q²/C|Corriente nula, campo máximo y energía ½CV² almacenada.
+4.6|Proceso de descarga|rc|Sin batería, el condensador se descarga por la resistencia: la corriente invierte su sentido y decae junto con V. Pulsa «Descargar» tras cargarlo.|V(t) = V₀·e^(−t/RC)|Descarga exponencial con la misma τ.
+4.7|Condensadores en serie y paralelo|none|En paralelo todos tienen el mismo V y las cargas se suman: es como aumentar el área. En serie tienen la misma carga y los voltajes se suman: es como aumentar la distancia, y la capacidad total baja.|Paralelo: C = C₁ + C₂ · Serie: 1/C = 1/C₁ + 1/C₂|Paralelo suma capacidades; serie las reduce.
+4.8|Aplicaciones reales|none|Flash de cámara: carga lenta, descarga en milisegundos. Memoria RAM: un condensador por bit (cargado = 1). Filtros: suavizan la tensión. Coches eléctricos: supercondensadores recuperan energía al frenar.|P = U / Δt|Los condensadores entregan energía rápido y almacenan bits.
+5.1|Inducción de Faraday|none|Si el flujo magnético que atraviesa una bobina varía (por ejemplo, al mover un imán), aparece una fem. El signo menos es la ley de Lenz: la corriente inducida se opone al cambio que la causa.|ε = −dΦ_B / dt|Un flujo variable induce fem.
+5.2|Ley de Ampère-Maxwell|none|Ampère: las corrientes crean B. Maxwell añadió que un campo eléctrico variable también crea B (corriente de desplazamiento); sin ese término, la carga de un condensador violaría la ley.|∮ B·dl = μ₀(I + ε₀·dΦ_E/dt)|Corrientes y E variable crean B.
+5.3|Las ecuaciones de Maxwell|none|1) Gauss eléctrica: las cargas crean E. 2) Gauss magnética: no hay monopolos. 3) Faraday: B variable crea E. 4) Ampère-Maxwell: corrientes y E variable crean B.|∮E·dA = q/ε₀<br>∮B·dA = 0<br>∮E·dl = −dΦ_B/dt<br>∮B·dl = μ₀I + μ₀ε₀·dΦ_E/dt|Cuatro ecuaciones resumen todo el electromagnetismo.
+5.4|Cómo se genera una onda electromagnética|wave|Una carga que oscila crea un E variable, que crea un B variable, que crea un E…: cada uno regenera al otro y se propagan solos. E y B son perpendiculares entre sí y a la dirección de propagación.|E = E₀ sen(kx − ωt),  B = E/c|E y B se regeneran y viajan perpendiculares.
+5.5|El espectro electromagnético|wave|Todas las ondas son lo mismo y solo difieren en λ y frecuencia: radio, microondas, infrarrojo, luz visible, ultravioleta, rayos X y gamma. Mueve el control de λ en la Figura.|c = λ·f|Menor λ = mayor frecuencia y energía.
+5.6|Por qué c sale de Maxwell|wave|Combinando las ecuaciones de Faraday y Ampère-Maxwell se obtiene una ecuación de onda cuya velocidad es 1/√(μ₀ε₀) ≈ 3×10⁸ m/s: ¡la de la luz! Maxwell concluyó que la luz es una onda electromagnética.|c = 1/√(μ₀·ε₀) ≈ 2,998×10⁸ m/s|La velocidad de la luz sale de μ₀ y ε₀.`.split('\n').map(r=>r.split('|'));
+const SIM={};
+function sl(p,l,mn,mx,v,st,cb){const d=document.createElement('label');d.innerHTML=l+': <b>'+v+'</b> <input type=range min='+mn+' max='+mx+' step='+st+' value='+v+'>';const i=d.querySelector('input'),b=d.querySelector('b');i.oninput=()=>{b.textContent=i.value;cb(+i.value)};p.append(d)}
+function bt(p,t,f){const b=document.createElement('button');b.textContent=t;b.onclick=f;p.append(b)}
+function arrow(g,x,y,dx,c){g.strokeStyle=g.fillStyle=c;g.lineWidth=3;g.beginPath();g.moveTo(x,y);g.lineTo(x+dx,y);g.stroke();const s=dx>0?1:-1;g.beginPath();g.moveTo(x+dx,y);g.lineTo(x+dx-9*s,y-6);g.lineTo(x+dx-9*s,y+6);g.fill()}
+SIM.coulomb=(cv,ctl,out)=>{let q1=5,q2=-5,r=20;sl(ctl,'q₁ (µC)',-10,10,q1,1,v=>q1=v);sl(ctl,'q₂ (µC)',-10,10,q2,1,v=>q2=v);sl(ctl,'r (cm)',5,40,r,1,v=>r=v);
+return{step(){},draw(){const g=cv.getContext('2d'),P=css('--pos'),N=css('--neg');g.clearRect(0,0,640,320);const F=8.99e9*q1*q2*1e-12/((r/100)**2),x1=320-r*7,x2=320+r*7,L=6+40*Math.log10(1+Math.abs(F)),d=F>0?-1:1;
+[[x1,q1,d],[x2,q2,-d]].forEach(([x,q,s])=>{g.fillStyle=q>=0?P:N;g.beginPath();g.arc(x,160,10+Math.abs(q)*1.5,0,7);g.fill();g.fillStyle='#fff';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText(q>0?'+':q<0?'−':'0',x,166);if(F)arrow(g,x,100,L*s,css('--ac'))});
+out.textContent='F = '+Math.abs(F).toFixed(2)+' N · '+(F>0?'repulsión':F<0?'atracción':'sin fuerza')}}};
+SIM.field=(cv,ctl,out)=>{let Q=[{x:230,y:160,q:1},{x:410,y:160,q:-1}],d=null;const add=q=>Q.push({x:320,y:70+Math.random()*180|0,q});
+bt(ctl,'+ Carga positiva',()=>add(1));bt(ctl,'+ Carga negativa',()=>add(-1));bt(ctl,'Borrar',()=>Q=[]);
+const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*640/r.width,(e.clientY-r.top)*320/r.height]};
+cv.onpointerdown=e=>{const[x,y]=pt(e);d=Q.find(c=>Math.hypot(c.x-x,c.y-y)<20);if(d)cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(d){[d.x,d.y]=pt(e)}};cv.onpointerup=()=>d=null;cv.style.touchAction='none';
+const E=(x,y)=>{let a=0,b=0;Q.forEach(c=>{const dx=x-c.x,dy=y-c.y,r=Math.hypot(dx,dy)+1,k=c.q/(r*r*r);a+=k*dx;b+=k*dy});return[a,b]};
+return{step(){},draw(){const g=cv.getContext('2d');g.clearRect(0,0,640,320);g.strokeStyle=css('--mut');g.lineWidth=1.2;const ps=Q.filter(c=>c.q>0),src=ps.length?ps:Q,sg=ps.length?1:-1;
+src.forEach(c=>{for(let i=0;i<14;i++){const a=i/14*6.283;let x=c.x+11*Math.cos(a),y=c.y+11*Math.sin(a);g.beginPath();g.moveTo(x,y);for(let n=0;n<500;n++){const[ex,ey]=E(x,y),m=Math.hypot(ex,ey)||1;x+=sg*ex/m*3;y+=sg*ey/m*3;g.lineTo(x,y);if(x<0||x>640||y<0||y>320||Q.some(o=>o!==c&&Math.hypot(x-o.x,y-o.y)<9))break}g.stroke()}});
+Q.forEach(c=>{g.fillStyle=c.q>0?css('--pos'):css('--neg');g.beginPath();g.arc(c.x,c.y,11,0,7);g.fill();g.fillStyle='#fff';g.font='bold 16px sans-serif';g.textAlign='center';g.fillText(c.q>0?'+':'−',c.x,c.y+6)});
+out.textContent='Arrastra las cargas · Carga neta: '+Q.reduce((s,c)=>s+c.q,0)+' unidades'}}};
+SIM.hand=(cv,ctl,out)=>{let I=5,o=1,ph=0,r=8;sl(ctl,'I (A)',1,20,I,1,v=>I=v);sl(ctl,'r (cm)',1,20,r,1,v=>r=v);bt(ctl,'Invertir corriente',()=>o=-o);
+return{step(dt){ph-=o*dt*(0.3+I/20)},draw(){const g=cv.getContext('2d');g.clearRect(0,0,640,320);for(let k=1;k<=3;k++)circ(g,k*45,false);circ(g,20+r*7,true);
+g.fillStyle=css('--ink');g.beginPath();g.arc(320,160,14,0,7);g.fill();g.fillStyle=css('--p');g.font='bold 18px sans-serif';g.textAlign='center';g.fillText(o>0?'⊙':'⊗',320,167);
+out.textContent='Corriente '+(o>0?'hacia ti ⊙ → B antihorario':'alejándose ⊗ → B horario')+' · B = '+(20*I/r).toFixed(1)+' µT a '+r+' cm'}};
+function circ(g,R,hl){g.strokeStyle=hl?css('--ac'):css('--ln');g.lineWidth=hl?3:1.5;g.beginPath();g.arc(320,160,R,0,7);g.stroke();g.fillStyle=css('--ac');for(let j=0;j<3;j++){const a=ph*(60/R)*3+j*2.09;g.beginPath();g.arc(320+R*Math.cos(a),160+R*Math.sin(a),4,0,7);g.fill()}}};
+SIM.rc=(cv,ctl,out)=>{const V0=9;let R=5,C=500,m='i',v=0,t=0,vs=0,H=[],el=[...Array(36).keys()].map(i=>i/36);const tau=()=>R*C/1000,go=k=>{m=k;t=0;vs=v;H=[]},I=()=>m=='c'?(V0-v)/R:m=='d'?v/R:0;
+bt(ctl,'Cargar',()=>go('c'));bt(ctl,'Descargar',()=>go('d'));sl(ctl,'R (kΩ)',1,10,R,1,x=>{R=x;go(m)});sl(ctl,'C (µF)',100,1000,C,50,x=>{C=x;go(m)});
+const pt=s=>s<480?(s<440?[60+s,30]:[500,30+s-440]):(s-=480,s<40?[540,110+s]:s<520?[540-(s-40),150]:[60,150-(s-520)]);
+return{step(dt){if(m=='i')return;t+=dt;const e=Math.exp(-t/tau());v=m=='c'?V0-(V0-vs)*e:vs*e;if(t<8*tau())H.push([t,v,I()]);const sp=Math.sqrt(I())*0.2*(m=='c'?-1:1);el=el.map(p=>(p+sp*dt+1)%1)},
+draw(){const g=cv.getContext('2d'),ink=css('--ink'),fr=v/V0;g.clearRect(0,0,640,340);g.strokeStyle=ink;g.lineWidth=2;
+g.beginPath();g.moveTo(60,30);g.lineTo(500,30);g.lineTo(500,70);g.moveTo(540,110);g.lineTo(540,150);g.lineTo(60,150);g.lineTo(60,98);g.moveTo(60,82);g.lineTo(60,30);g.stroke();
+g.fillStyle=css('--p');g.fillRect(200,22,80,16);g.strokeRect(200,22,80,16);g.fillStyle=ink;g.font='13px sans-serif';g.textAlign='center';g.fillText('R',240,52);g.fillText('9 V',30,94);g.fillText('+',75,84);g.fillText('−',75,106);
+g.lineWidth=4;g.beginPath();g.moveTo(50,82);g.lineTo(70,82);g.stroke();g.lineWidth=2;g.beginPath();g.moveTo(54,98);g.lineTo(66,98);g.stroke();
+g.lineWidth=4;g.beginPath();g.moveTo(500,70);g.lineTo(500,110);g.moveTo(540,70);g.lineTo(540,110);g.stroke();
+for(let i=0;i<Math.round(fr*8);i++){g.fillStyle=css('--pos');g.fillText('+',488,76+i*5);g.fillStyle=css('--neg');g.fillText('−',552,76+i*5)}
+g.globalAlpha=fr;for(let y=76;y<110;y+=10)arrow(g,506,y,28,css('--ac'));g.globalAlpha=1;g.fillStyle=css('--mut');g.fillText('E',520,64);
+g.fillStyle=css('--neg');el.forEach(p=>{const[x,y]=pt(p*1120%1120);g.beginPath();g.arc(x,y,3.5,0,7);g.fill()});
+g.strokeStyle=css('--ln');g.lineWidth=1;g.strokeRect(40,190,580,130);const tx=40+580/6;g.setLineDash([4,4]);g.beginPath();g.moveTo(tx,190);g.lineTo(tx,320);g.stroke();g.setLineDash([]);g.fillStyle=css('--mut');g.textAlign='left';g.fillText('τ',tx+3,204);g.fillText('t →  (eje = 6τ)',40,336);
+[[1,css('--neg'),'V/V₀'],[2,css('--pos'),'I/I₀']].forEach(([k,c,n],j)=>{g.strokeStyle=c;g.lineWidth=2.5;g.beginPath();H.forEach((h,i)=>{const x=40+Math.min(h[0]/(6*tau()),1)*580,y=320-(k==1?h[1]/V0:h[2]*R/V0)*120;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();g.fillStyle=c;g.fillText(n,500+j*60,206)});
+out.textContent='τ = RC = '+tau().toFixed(2)+' s · V = '+v.toFixed(2)+' V · I = '+I().toFixed(2)+' mA · U = ½CV² = '+(C*v*v/2000).toFixed(2)+' mJ'}}};
+SIM.wave=(cv,ctl,out)=>{let lg=-6.3,ph=0;sl(ctl,'log₁₀ λ (m)',-12,3,lg,0.1,v=>lg=v);
+const B=[[-11,'rayos gamma'],[-8,'rayos X'],[-7.4,'ultravioleta'],[-6.1,'luz visible'],[-3,'infrarrojo'],[-1,'microondas'],[9,'ondas de radio']];
+return{step(dt){ph+=dt*4},draw(){const g=cv.getContext('2d');g.clearRect(0,0,640,320);g.strokeStyle=css('--mut');g.lineWidth=1;g.beginPath();g.moveTo(20,180);g.lineTo(620,180);g.stroke();
+for(let x=20;x<620;x+=5){const s=Math.sin(x/20-ph)*80;g.strokeStyle=css('--pos');g.lineWidth=2;g.beginPath();g.moveTo(x,180);g.lineTo(x,180-s);g.stroke();g.strokeStyle=css('--neg');g.beginPath();g.moveTo(x,180);g.lineTo(x+s*0.55,180+s*0.4);g.stroke()}
+g.fillStyle=css('--pos');g.fillText('E (vertical)',24,40);g.fillStyle=css('--neg');g.fillText('B (perpendicular a E)',24,60);g.fillStyle=css('--ink');g.fillText('propagación →',540,300);
+const l=10**lg;out.textContent='λ = '+l.toExponential(1)+' m · f = c/λ = '+(3e8/l).toExponential(2)+' Hz · '+B.find(b=>lg<b[0])[1]}}};
+const flat=D,seen=(()=>{try{return JSON.parse(localStorage.getItem('em')||'{}')}catch(e){return{}}})();
+let sim=null,paused=false,last=0,idx=0;
+function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;if(sim){if(!paused)sim.step(dt);sim.draw()}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function toc(){const t=$('#toc');t.innerHTML='';SEC.forEach((s,k)=>{const h=document.createElement('h2');h.textContent=s;t.append(h);flat.forEach((l,i)=>{if(l[0][0]==k+1){const b=document.createElement('button');b.textContent=(seen[l[0]]?'✓ ':'')+l[0]+' '+l[1];if(i==idx)b.className='on';b.onclick=()=>{open_(i);$('#nav').classList.remove('o')};t.append(b)}})});
+const n=Object.keys(seen).length;$('#pt').textContent=n+' de '+flat.length+' lecciones vistas';$('#bar i').style.width=100*n/flat.length+'%'}
+function open_(i){idx=i;const l=flat[i];seen[l[0]]=1;try{localStorage.setItem('em',JSON.stringify(seen))}catch(e){}paused=false;sim=null;
+const m=$('#m');m.innerHTML='<h1>'+l[0]+' '+l[1]+'</h1><p>'+l[3]+'</p><div class="f">'+l[4]+'</div>';
+if(l[2]!='none'){const f=document.createElement('figure'),cv=document.createElement('canvas'),ct=document.createElement('div'),o=document.createElement('div');cv.width=640;cv.height=l[2]=='rc'?340:320;ct.className='ctl';o.className='out';
+const mk=()=>{ct.innerHTML='';cv.onpointerdown=cv.onpointermove=cv.onpointerup=null;sim=SIM[l[2]](cv,ct,o);bt(ct,'Pausa / Reanudar',()=>paused=!paused);bt(ct,'Reset',()=>{paused=false;mk()})};
+f.append(cv,ct,o);const c=document.createElement('figcaption');c.textContent='Figura '+(i+1)+'. Simulación interactiva: '+l[1]+'.';f.append(c);m.append(f);mk()}
+else m.insertAdjacentHTML('beforeend','<p class="out">Esta lección aún no tiene simulación propia.</p>');
+m.insertAdjacentHTML('beforeend','<div class="sum"><b>Lo que debes recordar:</b> '+l[5]+'</div><div class="pn"></div>');const pn=m.querySelector('.pn');
+if(i>0)bt(pn,'‹ Anterior',()=>open_(i-1));else pn.append(document.createElement('span'));if(i<flat.length-1)bt(pn,'Siguiente ›',()=>open_(i+1));
+pn.querySelectorAll('button').forEach(b=>b.className='b');scrollTo(0,0);toc()}
+$('#mb').onclick=()=>$('#nav').classList.toggle('o');open_(0);
+</script></body></html>
